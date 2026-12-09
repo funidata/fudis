@@ -198,8 +198,17 @@ export class LinkDirective implements OnInit, OnChanges, AfterViewInit {
       this._bindedElement.nativeElement.setAttribute('aria-label', this.title);
 
       const titleNode = this._document.createTextNode(this.title);
+      const element = this._bindedElement.nativeElement;
 
-      this._bindedElement.nativeElement.replaceChildren(titleNode);
+      if (typeof element.replaceChildren === 'function') {
+        element.replaceChildren(titleNode);
+      } else {
+        // Fallback for DOM implementations without replaceChildren() which should be better supported for SSR (no guarantees)
+        while (element.firstChild) {
+          element.removeChild(element.firstChild);
+        }
+        element.appendChild(titleNode);
+      }
     }
   }
 
