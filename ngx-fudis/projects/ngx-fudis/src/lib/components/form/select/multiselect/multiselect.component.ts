@@ -10,6 +10,7 @@ import {
   signal,
   DOCUMENT,
   ChangeDetectionStrategy,
+  PLATFORM_ID,
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FudisTranslationService } from '../../../../services/translation/translation.service';
@@ -78,12 +79,13 @@ export class MultiselectComponent<T = string>
 {
   constructor(
     @Inject(DOCUMENT) _document: Document,
+    @Inject(PLATFORM_ID) _platformId: object,
     protected _translationService: FudisTranslationService,
     _dialogService: FudisDialogService,
     _idService: FudisIdService,
     _focusService: FudisFocusService,
   ) {
-    super(_document, _dialogService, _focusService, _idService);
+    super(_document, _platformId, _dialogService, _focusService, _idService);
   }
 
   @ViewChild(MultiselectControlValueAccessorDirective)

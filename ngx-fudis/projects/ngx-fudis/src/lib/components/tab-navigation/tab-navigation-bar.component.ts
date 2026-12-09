@@ -8,11 +8,14 @@ import {
   signal,
   ViewChild,
   ViewEncapsulation,
+  Inject,
+  PLATFORM_ID,
 } from '@angular/core';
 
 import { auditTime, fromEvent, Subscription } from 'rxjs';
 import { TabNavigationPanelComponent } from './tab-navigation-panel.component';
 import { IconComponent } from '../icon/icon.component';
+import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Organizes content into selectable tabs.
@@ -43,6 +46,8 @@ import { IconComponent } from '../icon/icon.component';
   },
 })
 export class TabNavigationBarComponent implements AfterViewInit, OnDestroy {
+  constructor(@Inject(PLATFORM_ID) private _platformId: object) {}
+
   /**
    * Unique identifier for the component
    */
@@ -87,17 +92,21 @@ export class TabNavigationBarComponent implements AfterViewInit, OnDestroy {
   private readonly _scrollAmount: number = 150;
 
   ngAfterViewInit() {
-    this._resizeObserver = new ResizeObserver((): void => {
-      this.assertScroll();
-    });
+    // Skip ResizeObserver and scroll listener during server-side rendering
+    if (isPlatformBrowser(this._platformId)) {
+      this._resizeObserver = new ResizeObserver((): void => {
+        this.assertScroll();
+      });
 
-    if (this.tabNavigation) this._resizeObserver.observe(this.tabNavigation.nativeElement);
+      if (this.tabNavigation) this._resizeObserver.observe(this.tabNavigation.nativeElement);
 
-    if (this.scrollContainer) {
-      this._scrollSubscription = fromEvent(this.scrollContainer.nativeElement, 'scroll')
-        .pipe(auditTime(300))
-        .subscribe(() => this.assertScroll());
+      if (this.scrollContainer) {
+        this._scrollSubscription = fromEvent(this.scrollContainer.nativeElement, 'scroll')
+          .pipe(auditTime(300))
+          .subscribe(() => this.assertScroll());
+      }
     }
+
     if (this.ariaControls && !this._ariaControls()) this._ariaControls.set(this.ariaControls);
   }
 

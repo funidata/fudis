@@ -14,11 +14,13 @@ import {
   AfterViewChecked,
   effect,
   WritableSignal,
+  PLATFORM_ID,
+  Inject,
 } from '@angular/core';
 import { FudisTranslationService } from '../../services/translation/translation.service';
 import { BehaviorSubject } from 'rxjs';
 import { FudisIdService } from '../../services/id/id.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 /**
  * Enum representing pagination ellipsis markers\
@@ -54,6 +56,7 @@ enum Ellipsis {
 })
 export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy {
   constructor(
+    @Inject(PLATFORM_ID) private _platformId: object,
     private _translationService: FudisTranslationService,
     private _idService: FudisIdService,
     private _elementRef: ElementRef<HTMLElement>,
@@ -334,6 +337,9 @@ export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy 
     } else {
       this.id = this._idService.getNewId('pagination');
     }
+
+    // Skip ResizeObserver during server-side rendering
+    if (!isPlatformBrowser(this._platformId)) return;
 
     this.observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
