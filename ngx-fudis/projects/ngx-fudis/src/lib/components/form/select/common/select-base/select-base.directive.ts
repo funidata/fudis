@@ -325,11 +325,12 @@ export class SelectBaseDirective
     this._scrollListener = () => {
       this._calculateDropdownPosition();
     };
-    document.addEventListener('scroll', this._scrollListener, true);
+    this._document.addEventListener('scroll', this._scrollListener, true);
   }
 
   private _removeScrollListener() {
-    if (this._scrollListener) document.removeEventListener('scroll', this._scrollListener, true);
+    if (this._scrollListener)
+      this._document.removeEventListener('scroll', this._scrollListener, true);
   }
 
   private _unsubscribeDropdownSubscribtions() {

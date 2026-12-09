@@ -16,6 +16,7 @@ import {
   WritableSignal,
   PLATFORM_ID,
   Inject,
+  DOCUMENT,
 } from '@angular/core';
 import { FudisTranslationService } from '../../services/translation/translation.service';
 import { BehaviorSubject } from 'rxjs';
@@ -57,6 +58,7 @@ enum Ellipsis {
 export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) private _platformId: object,
+    @Inject(DOCUMENT) private _document: Document,
     private _translationService: FudisTranslationService,
     private _idService: FudisIdService,
     private _elementRef: ElementRef<HTMLElement>,
@@ -373,7 +375,7 @@ export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy 
       const buttonType = this._buttonClickState().type;
       this._buttonClickState.set({ clicked: false, type: null });
       if (buttonType) {
-        document.getElementById(`${this.id}-button-${buttonType}`)?.focus();
+        this._document.getElementById(`${this.id}-button-${buttonType}`)?.focus();
       }
     }
   }
