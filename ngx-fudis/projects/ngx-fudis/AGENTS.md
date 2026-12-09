@@ -473,7 +473,7 @@ Inherits from TextFieldComponentBase → ControlComponentBase → FormCommonApi 
 | `control`                  | `FormControl<string \| null \| number>`                         | —        | **yes**  | Reactive form control  |
 | `label`                    | `string`                                                        | —        | **yes**  | Label text             |
 | `type`                     | `'email' \| 'number' \| 'password' \| 'tel' \| 'text' \| 'url'` | `'text'` | no       | HTML input type        |
-| `size`                     | `'sm' \| 'md' \| 'lg'`                                          | `'lg'`   | no       | Input width            |
+| `size`                     | `'sm' \| 'md' \| 'lg' \| 'full-width'`                          | `'lg'`   | no       | Input width            |
 | `helpText`                 | `string`                                                        | —        | no       | Help text below input  |
 | `disabled`                 | `boolean`                                                       | `false`  | no       | Disable input          |
 | `initialFocus`             | `boolean`                                                       | `false`  | no       | Auto-focus on load     |
@@ -1226,7 +1226,7 @@ type FudisBodyText = 'lg-regular' | 'md-regular' | 'sm-regular' | 'lg-light' | '
 type FudisTextAlign = 'left' | 'right' | 'center';
 
 // Forms
-type FudisInputSize = 'sm' | 'md' | 'lg';
+type FudisInputSize = 'sm' | 'md' | 'lg' | 'full-width';
 type FudisInputType = 'email' | 'number' | 'password' | 'tel' | 'text' | 'url';
 type FudisSelectVariant = 'dropdown' | 'autocompleteDropdown' | 'autocompleteType';
 type FudisSelectOption<T = string> = { value: T; label: string; subLabel?: string; disabled?: boolean };
