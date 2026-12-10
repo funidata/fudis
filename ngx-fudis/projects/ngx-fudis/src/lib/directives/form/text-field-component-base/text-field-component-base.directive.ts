@@ -13,7 +13,7 @@ export class TextFieldComponentBaseDirective extends ControlComponentBaseDirecti
   }
 
   /**
-   * Width of the input field: 'sm' | 'md' | 'lg'
+   * Width of the input field: 'sm' | 'md' | 'lg' | 'full-width'
    */
   @Input() size: FudisInputSize = 'lg';
 
