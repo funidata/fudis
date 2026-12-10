@@ -14,6 +14,7 @@ import {
   signal,
   OnDestroy,
   DOCUMENT,
+  PLATFORM_ID,
 } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 import { FudisIdService } from '../../../../../services/id/id.service';
@@ -29,6 +30,7 @@ import { SelectOptionsDirective } from '../select-options-directive/select-optio
 import { fromEvent, Subscription } from 'rxjs';
 import { BaseSelectableComponent } from '../interfaces/base-selectable.interface';
 import { FudisDialogService } from '../../../../../services/dialog/dialog.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Directive({ selector: '[fudisSelectBase]' })
 export class SelectBaseDirective
@@ -37,6 +39,7 @@ export class SelectBaseDirective
 {
   constructor(
     @Inject(DOCUMENT) protected _document: Document,
+    @Inject(PLATFORM_ID) protected _platformId: object,
     protected _dialogService: FudisDialogService,
     _focusService: FudisFocusService,
     _idService: FudisIdService,
@@ -52,20 +55,24 @@ export class SelectBaseDirective
      * This is for detecting the input field size changes so the dropdown width and height can be
      * adjusted.
      */
-    this._resizeObserver = new ResizeObserver((): void => {
-      this._calculateDropdownPosition();
-    });
-    /**
-     * Observable for viewport height and orientation change, will cause dropdown to close.
-     */
-    fromEvent(window, 'resize')
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        if (window.innerHeight !== this._viewportLastHeight && this._dropdownOpen()) {
-          this._viewportLastHeight = window.innerHeight;
-          this.closeDropdown(false, true);
-        }
+    // Skip ResizeObserver and window resize listener during server-side rendering
+    if (isPlatformBrowser(this._platformId)) {
+      this._resizeObserver = new ResizeObserver((): void => {
+        this._calculateDropdownPosition();
       });
+
+      /**
+       * Observable for viewport height and orientation change, will cause dropdown to close.
+       */
+      fromEvent(window, 'resize')
+        .pipe(takeUntilDestroyed())
+        .subscribe(() => {
+          if (window.innerHeight !== this._viewportLastHeight && this._dropdownOpen()) {
+            this._viewportLastHeight = window.innerHeight;
+            this.closeDropdown(false, true);
+          }
+        });
+    }
   }
 
   /**
@@ -318,15 +325,16 @@ export class SelectBaseDirective
     this._scrollListener = () => {
       this._calculateDropdownPosition();
     };
-    document.addEventListener('scroll', this._scrollListener, true);
+    this._document.addEventListener('scroll', this._scrollListener, true);
   }
 
   private _removeScrollListener() {
-    if (this._scrollListener) document.removeEventListener('scroll', this._scrollListener, true);
+    if (this._scrollListener)
+      this._document.removeEventListener('scroll', this._scrollListener, true);
   }
 
   private _unsubscribeDropdownSubscribtions() {
-    this._resizeObserver.disconnect();
+    this._resizeObserver?.disconnect();
     this._removeScrollListener();
   }
 
@@ -410,6 +418,10 @@ export class SelectBaseDirective
     this._dropdownOpen.set(true);
 
     this._unsubscribeDropdownSubscribtions();
+
+    // Skip ResizeObserver and scroll listener during server-side rendering
+    if (!isPlatformBrowser(this._platformId)) return;
+
     this._resizeObserver.observe(document?.body);
 
     const dialog = this._selectRef.nativeElement.closest('.fudis-dialog');

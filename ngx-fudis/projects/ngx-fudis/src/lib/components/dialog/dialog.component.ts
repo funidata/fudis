@@ -10,6 +10,8 @@ import {
   AfterViewInit,
   WritableSignal,
   ElementRef,
+  Inject,
+  PLATFORM_ID,
 } from '@angular/core';
 import { FudisDialogService } from '../../services/dialog/dialog.service';
 import { FudisIdService } from '../../services/id/id.service';
@@ -21,6 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IconButtonComponent } from '../icon-button/icon-button.component';
 import { DialogCloseDirective } from './dialog-directives';
 import { AlertGroupComponent } from '../alert/alert-group/alert-group.component';
+import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Displays content in a modal overlay.
@@ -56,6 +59,7 @@ import { AlertGroupComponent } from '../alert/alert-group/alert-group.component'
 })
 export class DialogComponent implements OnDestroy, OnInit, OnChanges, AfterViewInit {
   constructor(
+    @Inject(PLATFORM_ID) private _platformId: object,
     protected _translateService: FudisTranslationService,
     private _dialogService: FudisDialogService,
     private _idService: FudisIdService,
@@ -65,21 +69,24 @@ export class DialogComponent implements OnDestroy, OnInit, OnChanges, AfterViewI
 
     _dialogService.setDialogOpenStatus(true);
 
-    this._resizeObserver = new ResizeObserver(
-      throttle(() => {
-        if (this._dialogScrollable() !== null) {
-          this._isDialogScrollable();
-        }
-      }, 10),
-    );
+    // Skip ResizeObserver and window resize listener during server-side rendering
+    if (isPlatformBrowser(this._platformId)) {
+      this._resizeObserver = new ResizeObserver(
+        throttle(() => {
+          if (this._dialogScrollable() !== null) {
+            this._isDialogScrollable();
+          }
+        }, 10),
+      );
 
-    fromEvent(window, 'resize')
-      .pipe(takeUntilDestroyed(), debounceTime(10))
-      .subscribe(() => {
-        if (this._dialogScrollable() !== null) {
-          this._isDialogScrollable();
-        }
-      });
+      fromEvent(window, 'resize')
+        .pipe(takeUntilDestroyed(), debounceTime(10))
+        .subscribe(() => {
+          if (this._dialogScrollable() !== null) {
+            this._isDialogScrollable();
+          }
+        });
+    }
   }
 
   /**
@@ -131,13 +138,16 @@ export class DialogComponent implements OnDestroy, OnInit, OnChanges, AfterViewI
       this._dialogService.setDialogOpenStatus(false);
     }
 
-    this._resizeObserver.disconnect();
+    this._resizeObserver?.disconnect();
   }
 
   /**
    * From: https://phuoc.ng/collection/html-dom/check-if-an-element-is-scrollable/
    */
   private _isDialogScrollable(): void {
+    // Skip window access during server-side rendering
+    if (!isPlatformBrowser(this._platformId)) return;
+
     const dialogContentElement = (this._elementRef?.nativeElement as HTMLDivElement)?.querySelector(
       '.fudis-dialog-content',
     );
