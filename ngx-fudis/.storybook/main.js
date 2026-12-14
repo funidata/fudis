@@ -40,6 +40,9 @@ export const core = {
 export async function viteFinal(config) {
   const { mergeConfig } = await import("vite");
   return mergeConfig(config, {
+    optimizeDeps: {
+      include: ["@angular/cdk/overlay"],
+    },
     resolve: {
       extensions: [".mjs", ".js", ".ts", ".tsx", ".jsx", ".json"],
     },

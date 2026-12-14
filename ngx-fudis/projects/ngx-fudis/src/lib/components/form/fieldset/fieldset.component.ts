@@ -10,6 +10,8 @@ import {
   ViewEncapsulation,
   AfterContentInit,
   ChangeDetectionStrategy,
+  Inject,
+  DOCUMENT,
 } from '@angular/core';
 
 import { FudisGridWidth, FudisGridAlign } from '../../../types/grid';
@@ -51,6 +53,7 @@ export class FieldSetComponent
   implements AfterViewInit, OnInit, OnDestroy, OnChanges, AfterContentInit
 {
   constructor(
+    @Inject(DOCUMENT) private _document: Document,
     protected _translationService: FudisTranslationService,
     private _element: ElementRef,
     private _errorSummaryService: FudisInternalErrorSummaryService,
@@ -232,7 +235,7 @@ export class FieldSetComponent
 
     groupHelpText.removeAttribute('aria-hidden');
 
-    const helptext = document.createElement('span');
+    const helptext = this._document.createElement('span');
     helptext.textContent = guidanceHelpText;
 
     groupHelpText.appendChild(helptext);

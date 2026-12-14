@@ -10,6 +10,7 @@ import {
   ViewEncapsulation,
   DOCUMENT,
   ChangeDetectionStrategy,
+  PLATFORM_ID,
 } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { areObjectsDeepEquals } from '../../../../utilities/areObjectsDeepEquals';
@@ -75,11 +76,12 @@ export class SelectComponent<T = string>
 {
   constructor(
     @Inject(DOCUMENT) _document: Document,
+    @Inject(PLATFORM_ID) _platformId: object,
     _dialogService: FudisDialogService,
     _idService: FudisIdService,
     _focusService: FudisFocusService,
   ) {
-    super(_document, _dialogService, _focusService, _idService);
+    super(_document, _platformId, _dialogService, _focusService, _idService);
   }
 
   @ViewChild(SelectControlValueAccessorDirective)

@@ -11,6 +11,7 @@ import {
   Inject,
   ComponentRef,
   DOCUMENT,
+  PLATFORM_ID,
 } from '@angular/core';
 import { FudisComponentChanges } from '../../types/miscellaneous';
 import { FudisFocusService } from '../../services/focus/focus.service';
@@ -18,6 +19,7 @@ import { FudisIdService } from '../../services/id/id.service';
 import { BehaviorSubject } from 'rxjs';
 import { FudisTranslationService } from '../../services/translation/translation.service';
 import { IconComponent } from '../../components/icon/icon.component';
+import { isPlatformBrowser } from '@angular/common';
 
 /**
  * Adds link behavior to an element.
@@ -33,6 +35,7 @@ import { IconComponent } from '../../components/icon/icon.component';
 export class LinkDirective implements OnInit, OnChanges, AfterViewInit {
   constructor(
     @Inject(DOCUMENT) private _document: Document,
+    @Inject(PLATFORM_ID) private _platformId: object,
     private _bindedElement: ElementRef<HTMLAnchorElement>,
     private _focusService: FudisFocusService,
     private _idService: FudisIdService,
@@ -195,8 +198,17 @@ export class LinkDirective implements OnInit, OnChanges, AfterViewInit {
       this._bindedElement.nativeElement.setAttribute('aria-label', this.title);
 
       const titleNode = this._document.createTextNode(this.title);
+      const element = this._bindedElement.nativeElement;
 
-      this._bindedElement.nativeElement.replaceChildren(titleNode);
+      if (typeof element.replaceChildren === 'function') {
+        element.replaceChildren(titleNode);
+      } else {
+        // Fallback for DOM implementations without replaceChildren() which should be better supported for SSR (no guarantees)
+        while (element.firstChild) {
+          element.removeChild(element.firstChild);
+        }
+        element.appendChild(titleNode);
+      }
     }
   }
 
@@ -224,6 +236,9 @@ export class LinkDirective implements OnInit, OnChanges, AfterViewInit {
 
       // Append Icon Component to right place in the HTML when DOM is updated
       const component = this._iconComponentRef.instance.elementRef.nativeElement;
+
+      // Skip MutationObserver during server-side rendering
+      if (!isPlatformBrowser(this._platformId)) return;
 
       const observer = new MutationObserver(() => {
         const iconLocation = this._bindedElement.nativeElement.querySelector(

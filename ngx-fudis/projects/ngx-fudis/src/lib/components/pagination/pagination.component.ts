@@ -14,11 +14,14 @@ import {
   AfterViewChecked,
   effect,
   WritableSignal,
+  PLATFORM_ID,
+  Inject,
+  DOCUMENT,
 } from '@angular/core';
 import { FudisTranslationService } from '../../services/translation/translation.service';
 import { BehaviorSubject } from 'rxjs';
 import { FudisIdService } from '../../services/id/id.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 
 /**
  * Enum representing pagination ellipsis markers\
@@ -54,6 +57,8 @@ enum Ellipsis {
 })
 export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy {
   constructor(
+    @Inject(PLATFORM_ID) private _platformId: object,
+    @Inject(DOCUMENT) private _document: Document,
     private _translationService: FudisTranslationService,
     private _idService: FudisIdService,
     private _elementRef: ElementRef<HTMLElement>,
@@ -335,6 +340,9 @@ export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy 
       this.id = this._idService.getNewId('pagination');
     }
 
+    // Skip ResizeObserver during server-side rendering
+    if (!isPlatformBrowser(this._platformId)) return;
+
     this.observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const width = entry.contentRect.width;
@@ -367,7 +375,7 @@ export class PaginationComponent implements AfterViewChecked, OnInit, OnDestroy 
       const buttonType = this._buttonClickState().type;
       this._buttonClickState.set({ clicked: false, type: null });
       if (buttonType) {
-        document.getElementById(`${this.id}-button-${buttonType}`)?.focus();
+        this._document.getElementById(`${this.id}-button-${buttonType}`)?.focus();
       }
     }
   }
